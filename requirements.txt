@@ -1,0 +1,6 @@
+Django>=4.2,<6.0
+Pillow>=10.0
+
+# Optional database drivers (only if you set DB_ENGINE in .env)
+# psycopg2-binary>=2.9     # PostgreSQL
+# mysqlclient>=2.2         # MySQL
