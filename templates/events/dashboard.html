@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Welcome, {{ request.org.name }}</h1>
+  <a href="{% url 'events:create' %}" class="btn btn-primary">+ Create new event</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4"><div class="card shadow-sm stat-card"><div class="card-body"><div class="text-muted small">Total events</div><div class="display-6">{{ total_events }}</div></div></div></div>
+  <div class="col-12 col-md-4"><div class="card shadow-sm stat-card"><div class="card-body"><div class="text-muted small">Active events (published &amp; upcoming)</div><div class="display-6">{{ active_events }}</div></div></div></div>
+  <div class="col-12 col-md-4"><div class="card shadow-sm stat-card"><div class="card-body"><div class="text-muted small">Total registrations</div><div class="display-6">{{ total_registrations }}</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Upcoming events</div>
+      <ul class="list-group list-group-flush">
+        {% for e in upcoming %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div><a href="{% url 'events:manage' e.pk %}" class="fw-semibold text-decoration-none">{{ e.name }}</a>
+            <div class="small text-muted">{{ e.date|date:"d M Y" }} · {{ e.get_status_display }}</div></div>
+          <span class="badge text-bg-primary rounded-pill">{{ e.reg_count }} reg.</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted py-4 text-center">No upcoming events yet. <a href="{% url 'events:create' %}">Create your first one</a>.</li>
+        {% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Past events</div>
+      <ul class="list-group list-group-flush">
+        {% for e in past %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div><a href="{% url 'events:manage' e.pk %}" class="fw-semibold text-decoration-none">{{ e.name }}</a>
+            <div class="small text-muted">{{ e.date|date:"d M Y" }}</div></div>
+          <span class="badge text-bg-secondary rounded-pill">{{ e.reg_count }} reg.</span>
+        </li>
+        {% empty %}<li class="list-group-item text-muted py-4 text-center">No past events.</li>{% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Recent registrations</div>
+      <div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+        <thead class="table-light"><tr><th>Name</th><th>Event</th><th>Ticket</th><th>Registered</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr><td><a href="{% url 'events:participant_detail' r.event_id r.pk %}">{{ r.full_name }}</a><div class="small text-muted">{{ r.email }}</div></td>
+              <td>{{ r.event.name }}</td><td>{{ r.ticket.name }}</td><td>{{ r.created_at|date:"d M, H:i" }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No registrations yet.</td></tr>{% endfor %}
+        </tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}

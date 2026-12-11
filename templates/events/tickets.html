@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Tickets · {{ event.name }}{% endblock %}
+{% block content %}
+{% include "events/_nav.html" %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Ticket categories</div>
+      <div class="table-responsive"><table class="table mb-0 align-middle">
+        <thead class="table-light"><tr><th>Name</th><th>Qty</th><th>Taken</th><th>Left</th><th></th></tr></thead>
+        <tbody>
+        {% for t in tickets %}
+          <tr><td>{{ t.name }}<div class="small text-muted">{{ t.description }}</div></td><td>{{ t.quantity }}</td><td>{{ t.taken }}</td><td>{{ t.remaining }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'events:ticket_edit' event.pk t.pk %}">Edit</a>
+              <form method="post" action="{% url 'events:ticket_delete' event.pk t.pk %}" class="d-inline" onsubmit="return confirm('Delete this ticket category?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+            </td></tr>
+        {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No ticket categories yet. Add one to start accepting registrations.</td></tr>{% endfor %}
+        </tbody></table></div></div>
+    <p class="text-muted small mt-2">Overall limit and registration start/end dates are set under <a href="{% url 'events:edit' event.pk %}">Edit event details</a>. Registrations stop automatically when seats run out or the end date passes.</p>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6">Add ticket category</h2>
+      <form method="post">{% csrf_token %}
+        {% include "partials/form_body.html" %}
+        <button class="btn btn-primary">Add category</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

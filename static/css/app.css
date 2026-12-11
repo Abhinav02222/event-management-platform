@@ -1,0 +1,11 @@
+.stat-card { border-left: 4px solid #0d6efd; }
+.banner-thumb { height: 150px; object-fit: cover; }
+.color-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: middle; border: 1px solid #ccc; }
+.day-label { width: 60px; }
+input[type="color"].form-control-color { width: 4rem; height: 2.5rem; padding: .2rem; }
+/* radio / checkbox groups rendered by Django */
+input[type="checkbox"], input[type="radio"] { margin-right: .4rem; }
+div[id^="id_"] > div { margin-bottom: .25rem; }
+
+/* clearer input borders */
+.form-control, .form-select { border-color: #adb5bd; }

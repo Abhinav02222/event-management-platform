@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ reg.full_name }}{% endblock %}
+{% block content %}
+{% include "events/_nav.html" %}
+<div class="card shadow-sm" style="max-width:720px"><div class="card-body">
+  <h2 class="h5">{{ reg.full_name }}</h2>
+  <dl class="row mb-0">
+    <dt class="col-sm-4">Registration ID</dt><dd class="col-sm-8">{{ reg.registration_id }}</dd>
+    <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ reg.email }}</dd>
+    <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ reg.phone|default:"—" }}</dd>
+    <dt class="col-sm-4">Ticket</dt><dd class="col-sm-8">{{ reg.ticket.name }}</dd>
+    <dt class="col-sm-4">Registered at</dt><dd class="col-sm-8">{{ reg.created_at|date:"d M Y, H:i" }}</dd>
+    {% for label, value in reg.answers.items %}
+      <dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8">{{ value|default:"—" }}</dd>
+    {% endfor %}
+  </dl>
+</div></div>
+<a href="{% url 'events:participants' event.pk %}" class="btn btn-link mt-2">← Back to participants</a>
+{% endblock %}

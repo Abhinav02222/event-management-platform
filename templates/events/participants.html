@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Participants · {{ event.name }}{% endblock %}
+{% block content %}
+{% include "events/_nav.html" %}
+<form method="get" class="card shadow-sm mb-3"><div class="card-body row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label small mb-1">Search name, email, phone</label><input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search..."></div>
+  <div class="col-md-3"><label class="form-label small mb-1">Ticket</label>
+    <select name="ticket" class="form-select"><option value="">All tickets</option>
+      {% for t in tickets %}<option value="{{ t.pk }}" {% if filters.ticket == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><label class="form-label small mb-1">From</label><input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control"></div>
+  <div class="col-6 col-md-2"><label class="form-label small mb-1">To</label><input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control"></div>
+  <div class="col-12 col-md-1 d-grid"><button class="btn btn-primary">Filter</button></div>
+</div></form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <div class="text-muted">{{ count }} participant{{ count|pluralize }}</div>
+  <a class="btn btn-outline-success btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}export=csv">⬇ Export CSV</a>
+</div>
+
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+  <thead class="table-light"><tr><th>Reg. ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Ticket</th><th>Registered</th></tr></thead>
+  <tbody>
+  {% for r in page %}
+    <tr><td><a href="{% url 'events:participant_detail' event.pk r.pk %}">{{ r.registration_id }}</a></td><td>{{ r.full_name }}</td><td>{{ r.email }}</td><td>{{ r.phone|default:"—" }}</td><td>{{ r.ticket.name }}</td><td>{{ r.created_at|date:"d M Y, H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-5">No participants match.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+
+{% if page.has_other_pages %}
+<nav class="mt-3"><ul class="pagination justify-content-center">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

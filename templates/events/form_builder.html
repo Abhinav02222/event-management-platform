@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Registration form · {{ event.name }}{% endblock %}
+{% block content %}
+{% include "events/_nav.html" %}
+<p class="text-muted">Full name, email and ticket category are always collected. Add the extra fields you need below.</p>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Fields (shown in this order)</div>
+      <ul class="list-group list-group-flush">
+        {% for f in fields %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div><span class="fw-semibold">{{ f.label }}</span>
+            <span class="badge text-bg-light border">{{ f.get_field_type_display }}</span>
+            {% if f.required %}<span class="badge text-bg-danger">required</span>{% else %}<span class="badge text-bg-secondary">optional</span>{% endif %}
+            {% if f.option_list %}<div class="small text-muted">Options: {{ f.option_list|join:", " }}</div>{% endif %}</div>
+          <div class="text-nowrap">
+            <form method="post" action="{% url 'events:form_field_move' event.pk f.pk 'up' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" {% if forloop.first %}disabled{% endif %} title="Move up">↑</button></form>
+            <form method="post" action="{% url 'events:form_field_move' event.pk f.pk 'down' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" {% if forloop.last %}disabled{% endif %} title="Move down">↓</button></form>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'events:form_field_edit' event.pk f.pk %}">Edit</a>
+            <form method="post" action="{% url 'events:form_field_delete' event.pk f.pk %}" class="d-inline" onsubmit="return confirm('Remove this field?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form>
+          </div>
+        </li>
+        {% empty %}<li class="list-group-item text-muted text-center py-4">No extra fields yet.</li>{% endfor %}
+      </ul></div>
+
+    <div class="card shadow-sm mt-3"><div class="card-header bg-white fw-semibold">Form preview</div>
+      <div class="card-body">
+        {% for field in preview %}{% include "partials/field.html" %}{% endfor %}
+      </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6">Add a field</h2>
+      <form method="post">{% csrf_token %}
+        {% include "partials/form_body.html" %}
+        <button class="btn btn-primary">Add field</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

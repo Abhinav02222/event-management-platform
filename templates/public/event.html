@@ -1,0 +1,143 @@
+{% load event_extras %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ event.name }}</title>
+  <meta name="description" content="{{ event.tagline|default:event.name }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  {% if event.google_font_href %}<link href="{{ event.google_font_href }}" rel="stylesheet">{% endif %}
+  <style>
+    :root { --primary: {{ event.primary_color }}; }
+    body { font-family: {{ event.font_stack }}; background:#f8f9fa; }
+    .btn-brand { background: var(--primary); border-color: var(--primary); color:#fff; }
+    .btn-brand:hover { filter: brightness(.9); color:#fff; }
+    .brand-text { color: var(--primary); }
+    .brand-bar { border-top: 4px solid var(--primary); }
+    .hero-modern { background: linear-gradient(135deg, var(--primary), #212529); color:#fff; background-size:cover; background-position:center; padding:5rem 0 4rem; }
+    .hero-classic { background:#fff; padding:2rem 0 1.5rem; border-bottom:1px solid #dee2e6; }
+    .hero-banner { width:100%; max-height:380px; object-fit:cover; display:block; }
+    .event-logo { height:64px; width:64px; object-fit:cover; border-radius:12px; background:#fff; }
+    .section-card { background:#fff; border-radius:.75rem; padding:1.5rem; margin-bottom:1.25rem; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .section-card h2 { font-size:1.35rem; border-left:4px solid var(--primary); padding-left:.6rem; margin-bottom:1rem; }
+    .highlight { display:inline-block; background:#fff; color:#212529; border-radius:2rem; padding:.3rem .9rem; margin:.2rem; font-size:.9rem; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+    .reg-card { position:sticky; top:1rem; }
+    details { border-bottom:1px solid #eee; padding:.6rem 0; } summary { cursor:pointer; font-weight:600; }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); margin-right:.4rem; }
+    #register label { cursor:pointer; }
+    .form-control, .form-select { border-color:#adb5bd; }
+  </style>
+</head>
+<body class="brand-bar">
+{% if preview %}
+  <div class="alert alert-warning rounded-0 text-center mb-0 py-2">
+    <strong>Preview mode</strong> — this is how your page looks. Registration is disabled here.
+    <a href="{% url 'events:page_builder' event.pk %}" class="ms-2">← Back to builder</a>
+    {% if event.status == 'draft' %}<span class="ms-2 badge text-bg-secondary">Not published</span>{% endif %}
+  </div>
+{% endif %}
+
+{% if event.layout == 'modern' %}
+<header class="hero-modern"{% if event.banner %} style="background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)),url('{{ event.banner.url }}')"{% endif %}>
+  <div class="container">
+    {% if event.logo %}<img src="{{ event.logo.url }}" alt="" class="event-logo mb-3">{% endif %}
+    <p class="text-uppercase small mb-1 opacity-75">{{ event.get_category_display }}</p>
+    <h1 class="display-4 fw-bold">{{ event.hero_heading|default:event.name }}</h1>
+    {% if event.tagline %}<p class="lead">{{ event.tagline }}</p>{% endif %}
+    <div class="mb-3">{% for h in event.highlights|lines %}<span class="highlight">✓ {{ h }}</span>{% endfor %}</div>
+    <a href="#register" class="btn btn-light btn-lg">Register now</a>
+  </div>
+</header>
+{% else %}
+{% if event.banner %}<img src="{{ event.banner.url }}" alt="" class="hero-banner">{% endif %}
+<header class="hero-classic">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3 mb-2">
+      {% if event.logo %}<img src="{{ event.logo.url }}" alt="" class="event-logo border">{% endif %}
+      <div><p class="text-uppercase small mb-0 brand-text fw-semibold">{{ event.get_category_display }}</p>
+        <h1 class="fw-bold mb-0">{{ event.hero_heading|default:event.name }}</h1></div>
+    </div>
+    {% if event.tagline %}<p class="lead text-muted mb-2">{{ event.tagline }}</p>{% endif %}
+    <div class="mb-2">{% for h in event.highlights|lines %}<span class="highlight border">✓ {{ h }}</span>{% endfor %}</div>
+    <a href="#register" class="btn btn-brand btn-lg">Register now</a>
+  </div>
+</header>
+{% endif %}
+
+<div class="container py-4">
+  {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+  {% if event.status == 'cancelled' %}<div class="alert alert-danger"><strong>This event has been cancelled.</strong></div>{% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="section-card">
+        <div class="row g-3">
+          <div class="col-sm-6"><div class="text-muted small">Date</div><div class="fw-semibold">{{ event.date|date:"l, d F Y" }}</div></div>
+          <div class="col-sm-6"><div class="text-muted small">Time</div><div class="fw-semibold">{{ event.start_time|time:"h:i A" }} – {{ event.end_time|time:"h:i A" }}</div></div>
+          <div class="col-sm-6"><div class="text-muted small">{{ event.get_mode_display }}</div><div class="fw-semibold">{{ event.venue }}</div></div>
+          <div class="col-sm-6"><div class="text-muted small">Seats left</div><div class="fw-semibold">{{ seats_remaining }}</div></div>
+        </div>
+      </div>
+
+      {% for s in sections %}
+      <section class="section-card" id="section-{{ s.pk }}">
+        <h2>{{ s.title }}</h2>
+        {% if s.section_type == 'about' %}
+          {{ s.content|default:event.description|linebreaks }}
+        {% elif s.section_type == 'schedule' %}
+          <div class="table-responsive"><table class="table mb-0"><tbody>
+            {% for row in s.content|split_items %}<tr><td class="fw-semibold text-nowrap">{{ row.0 }}</td><td>{{ row.1 }}{% if row.2 %}<div class="small text-muted">{{ row.2 }}</div>{% endif %}</td></tr>{% endfor %}
+          </tbody></table></div>
+        {% elif s.section_type == 'speakers' %}
+          <div class="row g-3">{% for row in s.content|split_items %}
+            <div class="col-sm-6"><div class="border rounded p-3 h-100"><div class="fw-semibold">{{ row.0 }}</div><div class="small brand-text">{{ row.1 }}</div>{% if row.2 %}<div class="small text-muted mt-1">{{ row.2 }}</div>{% endif %}</div></div>
+          {% endfor %}</div>
+        {% elif s.section_type == 'sponsors' %}
+          <div class="d-flex flex-wrap gap-2">{% for row in s.content|split_items %}
+            {% if row.1|safe_url %}<a class="btn btn-outline-secondary" href="{{ row.1|safe_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ row.0 }}</a>{% else %}<span class="btn btn-outline-secondary disabled">{{ row.0 }}</span>{% endif %}
+          {% endfor %}</div>
+        {% elif s.section_type == 'venue' %}
+          <p class="mb-1"><strong>{{ event.get_mode_display }}:</strong> {{ event.venue }}</p>
+          {{ s.content|linebreaks }}
+        {% elif s.section_type == 'faqs' %}
+          {% for row in s.content|split_items %}<details><summary>{{ row.0 }}</summary><p class="mb-0 mt-2 text-muted">{{ row.1 }}</p></details>{% endfor %}
+        {% elif s.section_type == 'contact' %}
+          <p class="mb-1"><strong>{{ event.organizer_name }}</strong>{% if event.organizer_name != event.organization.name %} ({{ event.organization.name }}){% endif %}</p>
+          <p class="mb-1">Email: <a href="mailto:{{ event.contact_email }}">{{ event.contact_email }}</a></p>
+          {% if event.contact_phone %}<p class="mb-1">Phone: {{ event.contact_phone }}</p>{% endif %}
+          {{ s.content|linebreaks }}
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+
+    <aside class="col-lg-4" id="register">
+      <div class="section-card reg-card">
+        <h2>Register</h2>
+        <ul class="list-unstyled small mb-3">
+          {% for t in tickets %}
+            <li class="d-flex justify-content-between gap-2 mb-2"><span>{{ t.name }}{% if t.description %} <span class="text-muted">– {{ t.description }}</span>{% endif %}</span>
+              {% if t.remaining > 0 %}<span class="badge text-bg-success align-self-start flex-shrink-0">{{ t.remaining }} left</span>{% else %}<span class="badge text-bg-danger align-self-start flex-shrink-0">Sold out</span>{% endif %}</li>
+          {% empty %}<li class="text-muted">No tickets available yet.</li>{% endfor %}
+        </ul>
+
+        {% if form %}
+          <form method="post">{% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+            <button class="btn btn-brand w-100" {% if preview %}disabled{% endif %}>Complete registration (free)</button>
+          </form>
+        {% else %}
+          <div class="alert alert-warning mb-0">{{ closed_reason }}</div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer class="text-center text-muted small py-4 border-top bg-white">
+  Hosted by <strong>{{ event.organization.name }}</strong> · Powered by EventHub
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

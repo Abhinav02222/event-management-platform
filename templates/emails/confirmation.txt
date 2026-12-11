@@ -1,0 +1,16 @@
+{% autoescape off %}Hi {{ registration.full_name }},
+
+You're registered for {{ event.name }}!
+
+Registration ID : {{ registration.registration_id }}
+Ticket          : {{ registration.ticket.name }}
+Date            : {{ event.date|date:"l, d F Y" }}
+Time            : {{ event.start_time|time:"h:i A" }} - {{ event.end_time|time:"h:i A" }}
+{{ event.get_mode_display }} : {{ event.venue }}
+
+View your confirmation: {{ link }}
+
+Organizer: {{ event.organizer_name }} ({{ event.contact_email }})
+
+See you there!
+{% endautoescape %}
