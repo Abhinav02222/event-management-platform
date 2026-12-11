@@ -3,8 +3,9 @@
 Hiring assignment for **Addon Shareware Private Limited**.
 Organizations sign up, create events, build a public landing page (no code), design a dynamic registration form, set ticket categories, publish a readable link (`/event/techfest-2027`), and manage participants from a dashboard. All registrations are free.
 
-> **Author:**Abhinav Behera **Repo:**https://github.com/Abhinav02222/event-management-platform · **Live demo:** Not deployed · **Demo video:** _Loom/YouTube link_
-
+> **Author:**Abhinav Behera **Repo:**https://github.com/Abhinav02222/event-management-platform · **Live demo:** Not deployed · **Demo video:** https://www.loom.com/share/b393cba6939b407da1b7ee58dac6c46f
+>
+> 
 ## Tech stack and why
 
 | Layer | Choice | Reason |
